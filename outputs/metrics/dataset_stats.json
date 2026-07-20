@@ -1,0 +1,38 @@
+{
+  "tickers": [
+    "AAPL",
+    "MSFT",
+    "GOOGL",
+    "AMZN",
+    "NVDA"
+  ],
+  "n_tickers": 5,
+  "total_rows": 6275,
+  "per_ticker": {
+    "AAPL": {
+      "rows": 1255,
+      "start_date": "2021-07-19",
+      "end_date": "2026-07-17"
+    },
+    "MSFT": {
+      "rows": 1255,
+      "start_date": "2021-07-19",
+      "end_date": "2026-07-17"
+    },
+    "GOOGL": {
+      "rows": 1255,
+      "start_date": "2021-07-19",
+      "end_date": "2026-07-17"
+    },
+    "AMZN": {
+      "rows": 1255,
+      "start_date": "2021-07-19",
+      "end_date": "2026-07-17"
+    },
+    "NVDA": {
+      "rows": 1255,
+      "start_date": "2021-07-19",
+      "end_date": "2026-07-17"
+    }
+  }
+}
