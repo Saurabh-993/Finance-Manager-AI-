@@ -1,0 +1,33 @@
+{
+  "ticker": "AAPL",
+  "test_samples": 251,
+  "lstm": {
+    "model": "lstm",
+    "ticker": "AAPL",
+    "test_samples": 251,
+    "epochs": 7,
+    "train_loss": 0.002993,
+    "val_loss": 0.005492,
+    "rmse": 16.8321,
+    "mae": 14.1819,
+    "mape": 5.1993,
+    "train_seconds": 2.67
+  },
+  "transformer": {
+    "model": "transformer",
+    "ticker": "AAPL",
+    "test_samples": 251,
+    "epochs": 9,
+    "train_loss": 0.006342,
+    "val_loss": 0.005238,
+    "rmse": 4.4808,
+    "mae": 3.3394,
+    "mape": 1.2606,
+    "train_seconds": 3.0
+  },
+  "improvement_pct": {
+    "rmse": 73.38,
+    "mae": 76.45,
+    "mape": 75.75
+  }
+}

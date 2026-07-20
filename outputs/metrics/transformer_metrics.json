@@ -2,11 +2,11 @@
   "model": "transformer",
   "ticker": "AAPL",
   "test_samples": 251,
-  "epochs": 19,
-  "train_loss": 0.004685,
-  "val_loss": 0.002403,
-  "rmse": 29.9751,
-  "mae": 25.6012,
-  "mape": 9.2026,
-  "train_seconds": 5.02
+  "epochs": 9,
+  "train_loss": 0.006342,
+  "val_loss": 0.005238,
+  "rmse": 4.4808,
+  "mae": 3.3394,
+  "mape": 1.2606,
+  "train_seconds": 3.0
 }
