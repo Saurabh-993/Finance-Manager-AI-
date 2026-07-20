@@ -1,0 +1,23 @@
+# --- Data & analysis ---
+yfinance          # downloads historical stock data from Yahoo Finance
+pandas            # dataframes for all tabular work
+numpy             # numeric arrays (model inputs)
+matplotlib        # base plotting
+seaborn           # nicer statistical plots (heatmaps etc.)
+
+# --- Database ---
+sqlalchemy        # talks to PostgreSQL from Python (one engine, plain SQL)
+psycopg2-binary   # PostgreSQL driver used by SQLAlchemy
+python-dotenv     # loads .env so passwords never live in code
+
+# --- ML (Phase 2+) ---
+scikit-learn      # MinMaxScaler + train/test metrics (RMSE, MAE)
+tensorflow        # Keras: simple LSTM + Transformer (CPU is fine)
+
+# --- API (Phase 4) ---
+fastapi           # web API serving forecasts to React
+uvicorn[standard] # server that runs FastAPI
+
+# --- Chat (Phase 5) ---
+groq                    # free LLM API for answers
+sentence-transformers   # local embeddings for RAG retrieval (free, no API key)
