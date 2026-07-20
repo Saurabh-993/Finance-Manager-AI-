@@ -10,9 +10,14 @@ Everything measurable is MEASURED: epochs, losses, RMSE/MAE/MAPE, wall-clock tim
 
 Run:  python ml\\train_lstm.py
 """
-import sys, time
+import sys, os, time
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))
+
+# MUST be set before importing tensorflow: oneDNN's CPU fast-path crashed silently
+# on this machine (real debugging war story — TF is C++ under the hood, and native
+# crashes produce no Python traceback). This disables it; results are identical.
+os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
 
 import numpy as np
 import tensorflow as tf
