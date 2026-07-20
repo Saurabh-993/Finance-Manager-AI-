@@ -24,7 +24,16 @@ Our architecture (deliberately tiny, every layer explainable):
     │                   attention over all 60 days. (We first tried averaging all
     │                   60 days: it diluted recent info and val loss was ~4x worse.
     │                   Measured, not guessed.)
-  Dense(1)              tomorrow's scaled price
+  Dense(1) = CHANGE     the model is trained to predict tomorrow's CHANGE from
+                        today (a *stationary* target), and we add today's price
+                        back afterwards.
+                        WHY (measured): trained on absolute prices, the model could
+                        not predict above its training range ($123–257) — test
+                        prices hit $333 and RMSE was ~$25–30 even though validation
+                        loss looked great (distribution shift!). Prices trend up
+                        over time (non-stationary); daily changes hover around 0
+                        forever (stationary). Predicting changes fixed it:
+                        RMSE ~$25 → ~$4, stable across random seeds.
 
 Trained on EXACTLY the same windows, seeds, and yardstick as the LSTM — fair fight.
 
@@ -77,19 +86,33 @@ def build_transformer(window_size: int) -> keras.Model:
     #    and the most recent day carries the strongest signal about tomorrow.
     x = x[:, -1, :]
     x = keras.layers.Dropout(0.2)(x)
+
+    # 6. Output = tomorrow's CHANGE from today (see docstring for why).
     outputs = keras.layers.Dense(1)(x)
 
     model = keras.Model(inputs, outputs)
-    model.compile(optimizer="adam", loss="mse")   # identical to LSTM setup
+    model.compile(optimizer="adam", loss="mse")   # same optimizer/loss as LSTM
     return model
+
+
+def wrap_as_price_model(delta_model: keras.Model, window_size: int) -> keras.Model:
+    """The trained model predicts CHANGES. For evaluation/serving we want PRICES,
+    so wrap it: price_tomorrow = price_today + predicted_change."""
+    inputs = keras.layers.Input(shape=(window_size, 1))
+    outputs = inputs[:, -1, :] + delta_model(inputs)
+    return keras.Model(inputs, outputs)
 
 
 def main():
     data = dict(np.load(DATA_DIR / "processed.npz", allow_pickle=True))
     X_train, y_train = data["X_train"], data["y_train"]
-    print(f"Training on {X_train.shape[0]} windows of {X_train.shape[1]} days")
+    window = X_train.shape[1]
+    print(f"Training on {X_train.shape[0]} windows of {window} days")
 
-    model = build_transformer(X_train.shape[1])
+    # Target = tomorrow MINUS today (both in scaled units). Stationary → learnable.
+    y_delta = y_train - X_train[:, -1, 0]
+
+    model = build_transformer(window)
     model.summary()
 
     early_stop = keras.callbacks.EarlyStopping(
@@ -97,14 +120,16 @@ def main():
 
     start = time.time()
     history = model.fit(
-        X_train, y_train,
+        X_train, y_delta,
         validation_split=0.1, epochs=50, batch_size=32,   # identical to LSTM
         callbacks=[early_stop], verbose=1,
     )
     train_seconds = time.time() - start
 
-    model.save(MODELS_DIR / "transformer.keras")
-    evaluate_and_record(model, "transformer", data, history, train_seconds)
+    # Wrap changes back into prices so evaluation compares apples to apples
+    price_model = wrap_as_price_model(model, window)
+    price_model.save(MODELS_DIR / "transformer.keras")
+    evaluate_and_record(price_model, "transformer", data, history, train_seconds)
 
 
 if __name__ == "__main__":

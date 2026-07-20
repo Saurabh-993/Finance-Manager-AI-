@@ -1,0 +1,12 @@
+{
+  "model": "lstm",
+  "ticker": "AAPL",
+  "test_samples": 251,
+  "epochs": 50,
+  "train_loss": 0.001812,
+  "val_loss": 0.003286,
+  "rmse": 6.0448,
+  "mae": 4.5451,
+  "mape": 1.7239,
+  "train_seconds": 7.18
+}
