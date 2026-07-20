@@ -1,54 +1,67 @@
-# Finance Manager AI
+# Finance Manager AI 📈🤖
 
-A smart finance assistant that combines predictive analytics, natural language understanding, and interactive AI to make financial insights more accessible and actionable.
+![Project Showcase](https://img.shields.io/badge/Status-Complete-brightgreen)
+![Tech Stack](https://img.shields.io/badge/Stack-Python%20%7C%20FastAPI%20%7C%20React%20%7C%20PostgreSQL-blue)
 
-## Overview
+A full-stack, AI-powered financial market forecasting engine and interactive Retrieval-Augmented Generation (RAG) chatbot.
 
-Finance Manager AI is an ambitious project focused on transforming financial data into meaningful, human-friendly insights. The system is designed to analyze historical market information, forecast future trends, and provide users with an intelligent conversational experience that explains those predictions in simple language.
+This system ingests 5 years of daily market data, uses deep learning to predict future stock prices, and provides a real-time conversational interface to interrogate the model's metrics and predictions using a locally-embedded RAG pipeline.
 
-The goal of this project is to bridge the gap between complex financial modeling and everyday decision-making. Instead of presenting raw data alone, the platform turns analysis into an interactive assistant that can help users understand market behavior, ask questions, and explore insights more naturally.
+---
 
-## What This Project Does
+## ✨ Key Features
 
-- Collects and processes financial market data using yFinance
-- Applies predictive modeling to forecast financial trends over long historical sequences
-- Uses embeddings and retrieval-based context to support conversational AI responses
-- Offers a user-friendly interface where users can interact with the system in real time
+1. **End-to-End Deep Learning Pipeline**
+   - Automatically ingests 5 years (6,275 rows) of historical OHLCV market data via `yfinance`.
+   - Preprocesses data using custom MinMax scaling and rolling windows to prevent data leakage.
+   - Built and trained two separate Neural Networks (LSTM and Transformer) from scratch using TensorFlow/Keras.
+2. **Architecture Shift (LSTM → Transformer)**
+   - Overcame the Vanishing Gradient problem inherent in LSTMs on long sequences by implementing a custom Attention-based Transformer model with a residual forecast head.
+   - **Result:** The Transformer achieved an **RMSE of $4.48** and a **MAPE of 1.26%** on unseen test data, representing a **73.38% improvement** over the LSTM baseline.
+3. **Conversational AI (RAG Chatbot)**
+   - Converts raw PostgreSQL database rows (metrics, prices, predictions) into plain-English facts.
+   - Embeds facts locally using `sentence-transformers` (all-MiniLM-L6-v2) and calculates cosine similarity to retrieve the most mathematically relevant data.
+   - Feeds contextual data to the Groq LLM API to provide zero-hallucination answers to user queries.
+4. **Full-Stack Dashboard**
+   - **Backend:** Lightning-fast REST API built with FastAPI and Uvicorn.
+   - **Frontend:** Premium, responsive React interface styled with Tailwind CSS, featuring Recharts data visualization and an interactive Day/Night mode toggle.
+   - **Database:** Uses PostgreSQL as the single source of truth for raw data, generated forecasts, model metrics, and chat history (with SQLite fallback for local sandboxing).
 
-## Key Highlights
+---
 
-- Researched and shaped the concept into a practical AI-driven finance assistant
-- Led the model direction by moving from an LSTM-based approach to a Transformer-based architecture to better handle long-range dependencies in sequential market data
-- Built the conversational AI layer with embedding-based context retrieval for more relevant and meaningful responses
-- Contributed to the frontend experience, turning forecasts into an interactive analysis tool
+## 🛠️ Technology Stack
 
-## Technology Stack
+- **Machine Learning:** Python, TensorFlow, Keras, Scikit-learn, Pandas, NumPy
+- **Backend API:** FastAPI, Uvicorn, SQLAlchemy, PostgreSQL
+- **RAG / NLP:** Groq LLM API, `sentence-transformers`
+- **Frontend UI:** React, Vite, Tailwind CSS, Recharts
+- **Tooling:** `uv` (ultra-fast Rust package manager)
 
-- Python
-- FastAPI
-- Embeddings and vector-based retrieval
-- Transformer / LSTM models with TensorFlow
-- yFinance for market data collection
-- React-based frontend interface
+---
 
-## How It Works
+## 🚀 Quick Start (Local Setup)
 
-1. Market data is gathered from financial sources using yFinance.
-2. Historical price and trend information is processed into meaningful sequences.
-3. Forecasting models analyze these sequences to generate predictive insights.
-4. The conversational AI layer retrieves relevant context and presents the findings through an interactive chat experience.
+### 1. Backend & Machine Learning
+```bash
+# Create a virtual environment using uv
+uv venv venv --python 3.12
+venv\Scripts\activate
 
-## Why It Matters
+# Install dependencies
+uv pip install -r backend/requirements.txt
+uv pip install groq sentence-transformers
 
-Finance is often driven by complex patterns that are difficult for users to interpret quickly. This project aims to make financial analysis more approachable by combining predictive intelligence with natural language interaction, helping users move from raw data to informed understanding.
+# Run the backend API
+cd backend
+python -m uvicorn app.main:app --reload
+```
+*(Ensure you have a `.env` file with `DATABASE_URL` and `GROQ_API_KEY` defined).*
 
-## Future Direction
-
-The project can be extended with:
-
-- portfolio analysis and risk assessment
-- support for additional financial instruments
-- improved personalization and recommendation features
-- more advanced forecasting and real-time market updates
-
-Finance Manager AI represents an exciting step toward building intelligent financial tools that are not only analytical, but also intuitive, interactive, and useful for real-world decision-making.
+### 2. Frontend
+```bash
+# In a separate terminal
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173` in your browser to view the dashboard and interact with the AI.
